@@ -1,0 +1,13 @@
+
+CREATE DATABASE IF NOT EXISTS smart_user_db;
+
+USE smart_user_db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE
+);
+
+-- View all users
+SELECT * FROM users;
