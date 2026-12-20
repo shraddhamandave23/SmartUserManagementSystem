@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart User Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f2f5fa;
+            padding: 50px;
+        }
+        h1 {
+            color: #234b85;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #234b85;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Smart User Management System</h1>
+        <p>Welcome to our application!</p>
+        <button onclick="loadUsers()">View Users</button>
+        <div id="users"></div>
+    </div>
+
+    <script>
+        async function loadUsers() {
+            const response = await fetch('/api/users');
+            const users = await response.json();
+
+            document.getElementById('users').innerHTML =
+                users.length === 0
+                ? '<p>No users found.</p>'
+                : users.map(user =>
+                    `<p>${user.name} - ${user.email}</p>`
+                  ).join('');
+        }
+    </script>
+</body>
+</html>
