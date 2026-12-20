@@ -6,48 +6,97 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            text-align: center;
             background: #f2f5fa;
-            padding: 50px;
-        }
-        h1 {
-            color: #234b85;
+            text-align: center;
+            padding: 40px;
         }
         .container {
             background: white;
             padding: 30px;
-            border-radius: 10px;
+            max-width: 450px;
+            margin: auto;
+            border-radius: 12px;
+        }
+        input {
+            padding: 12px;
+            width: 85%;
+            margin: 8px;
         }
         button {
-            padding: 10px 20px;
+            padding: 12px 20px;
             background: #234b85;
             color: white;
             border: none;
-            border-radius: 5px;
             cursor: pointer;
+            margin: 8px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Smart User Management System</h1>
-        <p>Welcome to our application!</p>
-        <button onclick="loadUsers()">View Users</button>
-        <div id="users"></div>
-    </div>
+<div class="container">
+    <h1>Smart User Management System</h1>
+    <h3>Add New User</h3>
 
-    <script>
-        async function loadUsers() {
-            const response = await fetch('/api/users');
-            const users = await response.json();
+    <input type="text" id="name" placeholder="Enter Name">
+    <br>
+    <input type="email" id="email" placeholder="Enter Email">
+    <br>
 
-            document.getElementById('users').innerHTML =
-                users.length === 0
-                ? '<p>No users found.</p>'
-                : users.map(user =>
-                    `<p>${user.name} - ${user.email}</p>`
-                  ).join('');
+    <button onclick="addUser()">Add User</button>
+    <button onclick="loadUsers()">View Users</button>
+
+    <p id="message"></p>
+    <div id="users"></div>
+</div>
+
+<script>
+async function addUser() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    if (!name || !email) {
+        document.getElementById("message").innerText =
+            "Please enter name and email.";
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/users", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({name, email})
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not add user");
         }
-    </script>
+
+        document.getElementById("message").innerText =
+            "User added successfully!";
+
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+
+        loadUsers();
+    } catch (error) {
+        document.getElementById("message").innerText =
+            error.message;
+    }
+}
+
+async function loadUsers() {
+    const response = await fetch("/api/users");
+    const users = await response.json();
+
+    document.getElementById("users").innerHTML =
+        users.length === 0
+        ? "<p>No users found.</p>"
+        : users.map(user =>
+            `<p>${user.name} - ${user.email}</p>`
+          ).join("");
+}
+</script>
 </body>
 </html>
+
+         
