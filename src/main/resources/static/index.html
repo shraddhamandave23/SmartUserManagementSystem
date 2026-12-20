@@ -85,15 +85,39 @@ async function addUser() {
 }
 
 async function loadUsers() {
+    
+async function loadUsers() {
     const response = await fetch("/api/users");
     const users = await response.json();
 
     document.getElementById("users").innerHTML =
         users.length === 0
         ? "<p>No users found.</p>"
-        : users.map(user =>
-            `<p>${user.name} - ${user.email}</p>`
-          ).join("");
+        : users.map(user => `
+            <p>
+                ${user.name} - ${user.email}
+                <button onclick="deleteUser(${user.id})">
+                    Delete
+                </button>
+            </p>
+        `).join("");
+}
+
+async function deleteUser(id) {
+    const response = await fetch(`/api/users/${id}`, {
+        method: "DELETE"
+    });
+
+    if (response.ok) {
+        document.getElementById("message").innerText =
+            "User deleted successfully!";
+        loadUsers();
+    } else {
+        document.getElementById("message").innerText =
+            "Unable to delete user.";
+    }
+}
+
 }
 </script>
 </body>
