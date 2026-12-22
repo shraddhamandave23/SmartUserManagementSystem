@@ -359,15 +359,36 @@ async function deleteUser(id) {
 // Search User
 function searchUsers() {
 
-    const searchValue =
-        document.getElementById("search").value.toLowerCase();
+   
+function searchUsers() {
+    const searchValue = document
+        .getElementById("search")
+        .value
+        .trim()
+        .toLowerCase();
 
-    document.querySelectorAll(".user").forEach(user => {
+    const userCards = document.querySelectorAll(".user");
+    let found = 0;
 
-        const text = user.textContent.toLowerCase();
+    userCards.forEach(user => {
+        const name = user.querySelector(".user-name")
+            .textContent.toLowerCase();
 
-        user.style.display =
-            text.includes(searchValue) ? "block" : "none";
+        const email = user.querySelector(".user-email")
+            .textContent.toLowerCase();
+
+        if (name.includes(searchValue) || email.includes(searchValue)) {
+            user.style.display = "block";
+            found++;
+        } else {
+            user.style.display = "none";
+        }
+    });
+
+    document.getElementById("noResults").style.display =
+        found === 0 ? "block" : "none";
+}
+
     });
 }
 
