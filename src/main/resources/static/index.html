@@ -149,20 +149,20 @@
     </div>
 
     <!-- Search User -->
-    <div class="panel">
-        <h2>Search User</h2>
+   <div class="panel">
+    <h2>Search User</h2>
 
-        <input
-            type="text"
-            id="search"
-            placeholder="Search by name or email"
-            oninput="searchUsers()"
-        >
+    <input
+        type="text"
+        id="search"
+        placeholder="Search by name or email"
+        oninput="searchUsers()"
+    >
 
-        <p id="noResults" style="display:none;">
-            No matching users found.
-        </p>
-    </div>
+    <p id="noResults" style="display:none;">
+        No matching users found.
+    </p>
+</div>
 
     <!-- User List -->
     <div class="panel">
@@ -457,36 +457,24 @@ async function deleteUser(id) {
 }
 
 // Search User
+
 function searchUsers() {
 
-    const searchValue = document
-        .getElementById("search")
-        .value
-        .trim()
-        .toLowerCase();
+    const input = document.getElementById("search");
 
-    const userCards = document.querySelectorAll(".user");
+    const searchValue = input.value.trim().toLowerCase();
+
+    const users = document.querySelectorAll("#users .user");
 
     let found = 0;
 
-    userCards.forEach(user => {
+    users.forEach(user => {
 
-        const name = user
-            .querySelector(".user-name")
-            .textContent
-            .toLowerCase();
+        const userText = user.textContent.toLowerCase();
 
-        const email = user
-            .querySelector(".user-email")
-            .textContent
-            .toLowerCase();
+        if (userText.includes(searchValue)) {
 
-        if (
-            name.includes(searchValue) ||
-            email.includes(searchValue)
-        ) {
-
-            user.style.display = "block";
+            user.style.display = "";
 
             found++;
 
@@ -498,12 +486,14 @@ function searchUsers() {
 
     });
 
-    const noResults = document.getElementById("noResults");
-
-    noResults.style.display =
-        found === 0 ? "block" : "none";
-
+    document.getElementById("noResults").style.display =
+        found === 0 && searchValue !== "" ? "block" : "none";
 }
+    
+
+     
+
+
 
 // Load users when page opens
 loadUsers();
