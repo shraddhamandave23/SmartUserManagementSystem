@@ -155,9 +155,16 @@
     <input
         type="text"
         id="search"
-        placeholder="Search by name or email"
-        oninput="searchUsers()"
+        placeholder="Enter name or email"
     >
+
+    <button class="view" onclick="searchUsers()">
+        Search
+    </button>
+
+    <button class="delete" onclick="clearSearch()">
+        Clear
+    </button>
 
     <p id="noResults" style="display:none;">
         No matching users found.
@@ -490,7 +497,27 @@ function searchUsers() {
         found === 0 && searchValue !== "" ? "block" : "none";
 }
     
+<div class="panel">
+    <h2>Search User</h2>
 
+    <input
+        type="text"
+        id="search"
+        placeholder="Enter name or email"
+    >
+
+    <button class="view" onclick="searchUsers()">
+        Search
+    </button>
+
+    <button class="delete" onclick="clearSearch()">
+        Clear
+    </button>
+
+    <p id="noResults" style="display:none;">
+        No matching users found.
+    </p>
+</div>
      
 
 
