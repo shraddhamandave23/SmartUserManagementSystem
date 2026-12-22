@@ -7,38 +7,77 @@
     <title>Smart User Management System</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #f2f5fa;
-            text-align: center;
-            padding: 30px;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #222;
         }
 
         .container {
-            background: white;
-            padding: 25px;
-            max-width: 650px;
+            max-width: 850px;
             margin: auto;
-            border-radius: 12px;
+        }
+
+        header {
+            text-align: center;
+            background: #173b70;
+            color: white;
+            padding: 22px;
+            border-radius: 10px;
+        }
+
+        .dashboard {
+            background: #e8f0fe;
+            padding: 20px;
+            margin: 20px auto;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .dashboard h2 {
+            font-size: 18px;
+        }
+
+        .dashboard h1 {
+            color: #1565c0;
+            font-size: 35px;
+            margin: 10px;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
         }
 
         input {
+            width: 100%;
             padding: 12px;
-            width: 85%;
-            margin: 8px;
-            box-sizing: border-box;
+            margin: 8px 0;
             border: 1px solid #ccc;
             border-radius: 5px;
         }
 
         button {
-            padding: 10px 18px;
-            margin: 5px;
             border: none;
+            padding: 10px 15px;
+            margin: 5px;
             border-radius: 5px;
             color: white;
             cursor: pointer;
-            background: #234b85;
+        }
+
+        .add {
+            background: #1565c0;
         }
 
         .edit {
@@ -46,23 +85,30 @@
         }
 
         .delete {
-            background: #d93636;
+            background: #d32f2f;
+        }
+
+        .view {
+            background: #555;
         }
 
         .user {
-            background: #f2f5fa;
+            background: #f7f7f7;
             padding: 15px;
-            margin: 12px;
-            border-radius: 8px;
-        }
-
-        h1 {
-            color: #234b85;
+            margin: 12px 0;
+            border-radius: 6px;
+            border-left: 4px solid #1565c0;
         }
 
         #message {
-            color: #16834a;
+            margin-top: 10px;
             font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
         }
     </style>
 </head>
@@ -71,49 +117,95 @@
 
 <div class="container">
 
-    <h1>Smart User Management System</h1>
+    <header>
+        <h1>Smart User Management System</h1>
+        <p>Manage your users easily</p>
+    </header>
 
-    <h3>Add New User</h3>
+    <!-- Dashboard -->
+    <div class="dashboard">
+        <h2>Total Registered Users</h2>
+        <h1 id="totalUsers">0</h1>
+    </div>
 
-    <input type="text" id="name" placeholder="Enter Name">
+    <!-- Add User -->
+    <div class="panel">
+        <h2>Add New User</h2>
 
-    <input type="email" id="email" placeholder="Enter Email">
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="email" id="email" placeholder="Enter Email">
 
-    <br>
+        <button class="add" onclick="addUser()">
+            Add User
+        </button>
 
-    <button onclick="addUser()">Add User</button>
-    <button onclick="loadUsers()">View Users</button>
+        <p id="message"></p>
+    </div>
 
-    <p id="message"></p>
+    <!-- Search User -->
+    <div class="panel">
+        <h2>Search User</h2>
 
-    <h3>User List</h3>
+        <input
+            type="text"
+            id="search"
+            placeholder="Search by name or email"
+            oninput="searchUsers()"
+        >
+    </div>
 
-    <input
-        type="text"
-        id="search"
-        placeholder="Search by name or email"
-        oninput="searchUsers()"
-    >
+    <!-- User List -->
+    <div class="panel">
+        <h2>Registered Users</h2>
 
-    <div id="users"></div>
+        <button class="view" onclick="loadUsers()">
+            View Users
+        </button>
+
+        <div id="users"></div>
+    </div>
+
+    <footer>
+        Smart User Management System | Java Spring Boot Project
+    </footer>
 
 </div>
 
 <script>
 
-// ADD USER
+const API = "/api/users";
+
+// Escape text before displaying user information
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+// Show message
+function showMessage(message, success = true) {
+    const element = document.getElementById("message");
+    element.textContent = message;
+    element.style.color = success ? "green" : "red";
+}
+
+// Add User
 async function addUser() {
 
     const name = document.getElementById("name").value.trim();
     const email = document.getElementById("email").value.trim();
 
     if (!name || !email) {
-        showMessage("Please enter name and email.");
+        showMessage("Please enter name and email.", false);
         return;
     }
 
     try {
-        const response = await fetch("/api/users", {
+        const response = await fetch(API, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -122,7 +214,7 @@ async function addUser() {
         });
 
         if (!response.ok) {
-            throw new Error("Unable to add user.");
+            throw new Error("Unable to add user");
         }
 
         document.getElementById("name").value = "";
@@ -133,24 +225,27 @@ async function addUser() {
         await loadUsers();
 
     } catch (error) {
-        showMessage(error.message);
+        showMessage(error.message, false);
     }
 }
 
-
-// VIEW USERS
+// Load Users and Dashboard Count
 async function loadUsers() {
 
+    const usersDiv = document.getElementById("users");
+
     try {
-        const response = await fetch("/api/users");
+        const response = await fetch(API);
 
         if (!response.ok) {
-            throw new Error("Unable to load users.");
+            throw new Error("Unable to load users");
         }
 
         const users = await response.json();
 
-        const usersDiv = document.getElementById("users");
+        // Update total users dashboard
+        document.getElementById("totalUsers").textContent =
+            users.length;
 
         if (users.length === 0) {
             usersDiv.innerHTML = "<p>No users found.</p>";
@@ -159,44 +254,37 @@ async function loadUsers() {
 
         usersDiv.innerHTML = users.map(user => `
             <div class="user">
-
+                <p><b>ID:</b> ${escapeHTML(user.id)}</p>
                 <p><b>Name:</b> ${escapeHTML(user.name)}</p>
-
                 <p><b>Email:</b> ${escapeHTML(user.email)}</p>
 
-                <button
-                    type="button"
-                    class="edit"
+                <button class="edit"
                     onclick="editUser(${Number(user.id)})">
                     Edit User
                 </button>
 
-                <button
-                    type="button"
-                    class="delete"
+                <button class="delete"
                     onclick="deleteUser(${Number(user.id)})">
                     Delete User
                 </button>
-
             </div>
         `).join("");
 
         searchUsers();
 
     } catch (error) {
-        showMessage(error.message);
+        usersDiv.textContent = error.message;
     }
 }
 
-
-// EDIT USER
+// Edit User
 async function editUser(id) {
 
     try {
-        const response = await fetch("/api/users");
+        const response = await fetch(API);
 
         if (!response.ok) {
-            throw new Error("Unable to load user.");
+            throw new Error("Unable to find user");
         }
 
         const users = await response.json();
@@ -204,48 +292,46 @@ async function editUser(id) {
         const user = users.find(u => Number(u.id) === Number(id));
 
         if (!user) {
-            throw new Error("User not found.");
-        }
-
-        const newName = prompt("Enter new name:", user.name);
-
-        if (newName === null) return;
-
-        const newEmail = prompt("Enter new email:", user.email);
-
-        if (newEmail === null) return;
-
-        if (!newName.trim() || !newEmail.trim()) {
-            alert("Name and email are required.");
+            alert("User not found");
             return;
         }
 
-        const updateResponse = await fetch(`/api/users/${id}`, {
+        const name = prompt("Enter new name:", user.name);
+        if (name === null) return;
+
+        const email = prompt("Enter new email:", user.email);
+        if (email === null) return;
+
+        if (!name.trim() || !email.trim()) {
+            alert("Name and email cannot be empty.");
+            return;
+        }
+
+        const updateResponse = await fetch(`${API}/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                name: newName.trim(),
-                email: newEmail.trim()
+                name: name.trim(),
+                email: email.trim()
             })
         });
 
         if (!updateResponse.ok) {
-            throw new Error("Unable to update user.");
+            throw new Error("Unable to update user");
         }
 
-        showMessage("User updated successfully!");
+        alert("User updated successfully!");
 
         await loadUsers();
 
     } catch (error) {
-        showMessage(error.message);
+        alert(error.message);
     }
 }
 
-
-// DELETE USER
+// Delete User
 async function deleteUser(id) {
 
     if (!confirm("Are you sure you want to delete this user?")) {
@@ -253,60 +339,39 @@ async function deleteUser(id) {
     }
 
     try {
-        const response = await fetch(`/api/users/${id}`, {
+        const response = await fetch(`${API}/${id}`, {
             method: "DELETE"
         });
 
         if (!response.ok) {
-            throw new Error("Unable to delete user.");
+            throw new Error("Unable to delete user");
         }
 
-        showMessage("User deleted successfully!");
+        alert("User deleted successfully!");
 
         await loadUsers();
 
     } catch (error) {
-        showMessage(error.message);
+        alert(error.message);
     }
 }
 
-
-// SEARCH USER
+// Search User
 function searchUsers() {
 
-    const searchValue = document
-        .getElementById("search")
-        .value.toLowerCase();
+    const searchValue =
+        document.getElementById("search").value.toLowerCase();
 
     document.querySelectorAll(".user").forEach(user => {
 
+        const text = user.textContent.toLowerCase();
+
         user.style.display =
-            user.innerText.toLowerCase().includes(searchValue)
-            ? "block"
-            : "none";
+            text.includes(searchValue) ? "block" : "none";
     });
 }
 
-
-// DISPLAY MESSAGE
-function showMessage(message) {
-    document.getElementById("message").innerText = message;
-}
-
-
-// BASIC HTML ESCAPING
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-}
-
-
-// AUTOMATICALLY LOAD USERS
+// Load users when homepage opens
 loadUsers();
 
 </script>
