@@ -3,19 +3,18 @@
 <html>
 <head>
     <title>Smart User Management System</title>
-
     <style>
         body {
             font-family: Arial, sans-serif;
             background: #f2f5fa;
             text-align: center;
-            padding: 40px;
+            padding: 30px;
         }
 
         .container {
             background: white;
-            padding: 30px;
-            max-width: 550px;
+            padding: 25px;
+            max-width: 600px;
             margin: auto;
             border-radius: 12px;
         }
@@ -24,27 +23,32 @@
             padding: 12px;
             width: 85%;
             margin: 8px;
+            box-sizing: border-box;
         }
 
         button {
-            padding: 10px 18px;
-            background: #234b85;
-            color: white;
+            padding: 10px 15px;
+            margin: 5px;
             border: none;
             border-radius: 5px;
+            color: white;
+            background: #234b85;
             cursor: pointer;
-            margin: 5px;
         }
 
-        .delete-btn {
+        .delete {
             background: #d93636;
+        }
+
+        .edit {
+            background: #16834a;
         }
 
         .user {
             background: #f2f5fa;
-            padding: 10px;
+            padding: 12px;
             margin: 10px;
-            border-radius: 6px;
+            border-radius: 8px;
         }
     </style>
 </head>
@@ -57,19 +61,16 @@
 
     <h3>Add New User</h3>
 
-    <input type="text" id="name" placeholder="Enter Name">
-    <br>
+    <input id="name" placeholder="Enter Name">
+    <input id="email" type="email" placeholder="Enter Email">
 
-    <input type="email" id="email" placeholder="Enter Email">
     <br>
-
     <button onclick="addUser()">Add User</button>
     <button onclick="loadUsers()">View Users</button>
 
     <p id="message"></p>
 
     <h3>User List</h3>
-
     <div id="users"></div>
 
 </div>
@@ -77,7 +78,6 @@
 <script>
 
 async function addUser() {
-
     const name = document.getElementById("name").value.trim();
     const email = document.getElementById("email").value.trim();
 
@@ -90,85 +90,105 @@ async function addUser() {
     try {
         const response = await fetch("/api/users", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name,
-                email: email
-            })
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({name, email})
         });
 
-        if (!response.ok) {
-            throw new Error("Failed to add user.");
-        }
-
-        document.getElementById("message").innerText =
-            "User added successfully!";
+        if (!response.ok) throw new Error("Unable to add user");
 
         document.getElementById("name").value = "";
         document.getElementById("email").value = "";
+        document.getElementById("message").innerText =
+            "User added successfully!";
+
+        await loadUsers();
+    } catch (error) {
+        document.getElementById("message").innerText = error.message;
+    }
+}
+
+async function loadUsers() {
+    try {
+        const response = await fetch("/api/users");
+        if (!response.ok) throw new Error("Unable to load users");
+
+        const users = await response.json();
+
+        document.getElementById("users").innerHTML =
+            users.length === 0 ? "<p>No users found.</p>" :
+            users.map(user => `
+                <div class="user">
+                    <p><b>${user.name}</b></p>
+                    <p>${user.email}</p>
+
+                    <button class="edit"
+                        onclick="editUser(${user.id})">
+                        Edit
+                    </button>
+
+                    <button class="delete"
+                        onclick="deleteUser(${user.id})">
+                        Delete
+                    </button>
+                </div>
+            `).join("");
+
+    } catch (error) {
+        document.getElementById("message").innerText = error.message;
+    }
+}
+
+async function editUser(id) {
+    try {
+        const usersResponse = await fetch("/api/users");
+        if (!usersResponse.ok) throw new Error("Unable to load user");
+
+        const users = await usersResponse.json();
+        const user = users.find(u => u.id === id);
+
+        if (!user) throw new Error("User not found");
+
+        const newName = prompt("Enter new name:", user.name);
+        if (newName === null) return;
+
+        const newEmail = prompt("Enter new email:", user.email);
+        if (newEmail === null) return;
+
+        if (!newName.trim() || !newEmail.trim()) {
+            alert("Name and email are required.");
+            return;
+        }
+
+        const response = await fetch(`/api/users/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: newName.trim(),
+                email: newEmail.trim()
+            })
+        });
+
+        if (!response.ok) throw new Error("Unable to update user");
+
+        document.getElementById("message").innerText =
+            "User updated successfully!";
 
         await loadUsers();
 
     } catch (error) {
-        document.getElementById("message").innerText =
-            error.message;
+        document.getElementById("message").innerText = error.message;
     }
 }
-
-
-async function loadUsers() {
-
-    try {
-        const response = await fetch("/api/users");
-
-        if (!response.ok) {
-            throw new Error("Unable to load users.");
-        }
-
-        const users = await response.json();
-
-        const usersDiv = document.getElementById("users");
-
-        if (users.length === 0) {
-            usersDiv.innerHTML = "<p>No users found.</p>";
-            return;
-        }
-
-        usersDiv.innerHTML = users.map(user => `
-            <div class="user">
-                <p><b>Name:</b> ${user.name}</p>
-                <p><b>Email:</b> ${user.email}</p>
-
-                <button class="delete-btn"
-                    onclick="deleteUser(${user.id})">
-                    Delete User
-                </button>
-            </div>
-        `).join("");
-
-    } catch (error) {
-        document.getElementById("message").innerText =
-            error.message;
-    }
-}
-
 
 async function deleteUser(id) {
-
-    if (!confirm("Are you sure you want to delete this user?")) {
-        return;
-    }
+    if (!confirm("Are you sure you want to delete this user?")) return;
 
     try {
         const response = await fetch(`/api/users/${id}`, {
             method: "DELETE"
         });
 
-        if (!response.ok) {
-            throw new Error("Failed to delete user.");
-        }
+        if (!response.ok) throw new Error("Unable to delete user");
 
         document.getElementById("message").innerText =
             "User deleted successfully!";
@@ -176,10 +196,11 @@ async function deleteUser(id) {
         await loadUsers();
 
     } catch (error) {
-        document.getElementById("message").innerText =
-            error.message;
+        document.getElementById("message").innerText = error.message;
     }
 }
+
+loadUsers();
 
 </script>
 
