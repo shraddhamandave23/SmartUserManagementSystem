@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Smart User Management System</title>
 
     <style>
@@ -101,7 +102,11 @@
         }
 
         #message {
-            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        #noResults {
+            color: #d32f2f;
             font-weight: bold;
         }
 
@@ -133,6 +138,7 @@
         <h2>Add New User</h2>
 
         <input type="text" id="name" placeholder="Enter Name">
+
         <input type="email" id="email" placeholder="Enter Email">
 
         <button class="add" onclick="addUser()">
@@ -152,6 +158,10 @@
             placeholder="Search by name or email"
             oninput="searchUsers()"
         >
+
+        <p id="noResults" style="display:none;">
+            No matching users found.
+        </p>
     </div>
 
     <!-- User List -->
@@ -166,7 +176,8 @@
     </div>
 
     <footer>
-        Smart User Management System | Java Spring Boot Project
+        Smart User Management System |
+        Java Spring Boot Project
     </footer>
 
 </div>
@@ -175,8 +186,9 @@
 
 const API = "/api/users";
 
-// Escape text before displaying user information
+// Escape HTML
 function escapeHTML(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
@@ -184,40 +196,60 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
+
 }
 
 // Show message
 function showMessage(message, success = true) {
+
     const element = document.getElementById("message");
+
     element.textContent = message;
+
     element.style.color = success ? "green" : "red";
+
 }
 
 // Add User
 async function addUser() {
 
     const name = document.getElementById("name").value.trim();
+
     const email = document.getElementById("email").value.trim();
 
     if (!name || !email) {
+
         showMessage("Please enter name and email.", false);
+
         return;
+
     }
 
     try {
+
         const response = await fetch(API, {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ name, email })
+
+            body: JSON.stringify({
+                name: name,
+                email: email
+            })
+
         });
 
         if (!response.ok) {
-            throw new Error("Unable to add user");
+
+            throw new Error("Unable to add user.");
+
         }
 
         document.getElementById("name").value = "";
+
         document.getElementById("email").value = "";
 
         showMessage("User added successfully!");
@@ -225,38 +257,67 @@ async function addUser() {
         await loadUsers();
 
     } catch (error) {
+
         showMessage(error.message, false);
+
     }
+
 }
 
-// Load Users and Dashboard Count
+// Load Users
 async function loadUsers() {
 
     const usersDiv = document.getElementById("users");
 
     try {
+
         const response = await fetch(API);
 
         if (!response.ok) {
-            throw new Error("Unable to load users");
+
+            throw new Error("Unable to load users.");
+
         }
 
         const users = await response.json();
 
-        // Update total users dashboard
+        // Dashboard count
         document.getElementById("totalUsers").textContent =
             users.length;
 
         if (users.length === 0) {
+
             usersDiv.innerHTML = "<p>No users found.</p>";
+
+            document.getElementById("noResults").style.display = "none";
+
             return;
+
         }
 
+        // Display users
         usersDiv.innerHTML = users.map(user => `
+
             <div class="user">
-                <p><b>ID:</b> ${escapeHTML(user.id)}</p>
-                <p><b>Name:</b> ${escapeHTML(user.name)}</p>
-                <p><b>Email:</b> ${escapeHTML(user.email)}</p>
+
+                <p>
+                    <b>ID:</b>
+                    ${escapeHTML(user.id)}
+                </p>
+
+                <p>
+                    <b>Name:</b>
+                    <span class="user-name">
+                        ${escapeHTML(user.name)}
+                    </span>
+                </p>
+
+                <p>
+                    <b>Email:</b>
+                    <span class="user-email">
+                        ${escapeHTML(user.email)}
+                    </span>
+                </p>
 
                 <button class="edit"
                     onclick="editUser(${Number(user.id)})">
@@ -267,59 +328,85 @@ async function loadUsers() {
                     onclick="deleteUser(${Number(user.id)})">
                     Delete User
                 </button>
+
             </div>
+
         `).join("");
 
+        // Apply current search
         searchUsers();
 
     } catch (error) {
+
         usersDiv.textContent = error.message;
+
     }
+
 }
 
 // Edit User
 async function editUser(id) {
 
     try {
+
         const response = await fetch(API);
 
         if (!response.ok) {
-            throw new Error("Unable to find user");
+            throw new Error("Unable to find user.");
         }
 
         const users = await response.json();
 
-        const user = users.find(u => Number(u.id) === Number(id));
+        const user = users.find(
+            u => Number(u.id) === Number(id)
+        );
 
         if (!user) {
-            alert("User not found");
+
+            alert("User not found.");
+
             return;
+
         }
 
         const name = prompt("Enter new name:", user.name);
+
         if (name === null) return;
 
         const email = prompt("Enter new email:", user.email);
+
         if (email === null) return;
 
         if (!name.trim() || !email.trim()) {
+
             alert("Name and email cannot be empty.");
+
             return;
+
         }
 
         const updateResponse = await fetch(`${API}/${id}`, {
+
             method: "PUT",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify({
+
                 name: name.trim(),
+
                 email: email.trim()
+
             })
+
         });
 
         if (!updateResponse.ok) {
-            throw new Error("Unable to update user");
+
+            throw new Error("Unable to update user.");
+
         }
 
         alert("User updated successfully!");
@@ -327,24 +414,34 @@ async function editUser(id) {
         await loadUsers();
 
     } catch (error) {
+
         alert(error.message);
+
     }
+
 }
 
 // Delete User
 async function deleteUser(id) {
 
     if (!confirm("Are you sure you want to delete this user?")) {
+
         return;
+
     }
 
     try {
+
         const response = await fetch(`${API}/${id}`, {
+
             method: "DELETE"
+
         });
 
         if (!response.ok) {
-            throw new Error("Unable to delete user");
+
+            throw new Error("Unable to delete user.");
+
         }
 
         alert("User deleted successfully!");
@@ -352,15 +449,16 @@ async function deleteUser(id) {
         await loadUsers();
 
     } catch (error) {
+
         alert(error.message);
+
     }
+
 }
 
 // Search User
-
-
-   
 function searchUsers() {
+
     const searchValue = document
         .getElementById("search")
         .value
@@ -368,29 +466,46 @@ function searchUsers() {
         .toLowerCase();
 
     const userCards = document.querySelectorAll(".user");
+
     let found = 0;
 
     userCards.forEach(user => {
-        const name = user.querySelector(".user-name")
-            .textContent.toLowerCase();
 
-        const email = user.querySelector(".user-email")
-            .textContent.toLowerCase();
+        const name = user
+            .querySelector(".user-name")
+            .textContent
+            .toLowerCase();
 
-        if (name.includes(searchValue) || email.includes(searchValue)) {
+        const email = user
+            .querySelector(".user-email")
+            .textContent
+            .toLowerCase();
+
+        if (
+            name.includes(searchValue) ||
+            email.includes(searchValue)
+        ) {
+
             user.style.display = "block";
+
             found++;
+
         } else {
+
             user.style.display = "none";
+
         }
+
     });
 
-    document.getElementById("noResults").style.display =
+    const noResults = document.getElementById("noResults");
+
+    noResults.style.display =
         found === 0 ? "block" : "none";
+
 }
 
-
-// Load users when homepage opens
+// Load users when page opens
 loadUsers();
 
 </script>
